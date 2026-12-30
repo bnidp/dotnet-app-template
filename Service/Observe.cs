@@ -27,7 +27,15 @@ internal sealed partial class Observe(
     public async Task InvokeAsync(HttpContext context)
     {
         var start = Stopwatch.GetTimestamp();
-        using var scope = logger.BeginScope(new Dictionary<string, object?> { ["request_id"] = RequestId(context.Request) });
+        var method = MethodLabel(context.Request.Method);
+        using var span = Traces.StartRequest(context.Request, method);
+        var fields = new Dictionary<string, object?> { ["request_id"] = RequestId(context.Request) };
+        if (span is not null)
+        {
+            fields["trace_id"] = span.TraceId;
+        }
+
+        using var scope = logger.BeginScope(fields);
         if (lifetime.ApplicationStopping.IsCancellationRequested)
         {
             // The connection ends with its answer, so that clients that keep theirs, like the gateway, are gone before
@@ -60,7 +68,6 @@ internal sealed partial class Observe(
             context.RequestAborted = clientGone;
         }
 
-        var method = MethodLabel(context.Request.Method);
         // The template, like /v1/notes/{id}, never the path: a client must not be able to make up label values.
         var route = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "unmatched";
         if (clientGone.IsCancellationRequested)
@@ -78,6 +85,7 @@ internal sealed partial class Observe(
         duration.WithLabels(labels).Observe(seconds);
         var level = LevelOf(route, status);
         LogRequest(level, method, route, status, seconds);
+        Traces.EndRequest(span, method, route, status);
     }
 
     /// <summary>503 for a request that takes too long: a canary has to see it.</summary>
