@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>app</AssemblyName>
+    <RootNamespace>Service</RootNamespace>
+    <!-- The image has no ICU, 30 MB of rules for languages: every culture formats and compares like the invariant
+         one, on a laptop too. An app that needs another takes the image `-extra` and removes this. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- One heap and no second thread for the garbage collector: the least memory for a small container. The heap
+         may take 75% of the memory limit, which the runtime reads by itself. -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The other way of .NET 10 fails a request whose body is still on its way when the server stops listening. -->
+    <RuntimeHostConfigurationOption Include="Microsoft.AspNetCore.UseStreamBasedJsonParsing" Value="true" />
+    <PackageReference Include="prometheus-net.AspNetCore" />
+    <InternalsVisibleTo Include="Service.Tests" />
+  </ItemGroup>
+</Project>

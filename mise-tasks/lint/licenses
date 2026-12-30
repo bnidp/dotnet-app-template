@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Every package that goes into the image has an accepted licence, and its text is in licenses/"
+#MISE depends=["packages"]
+set -euo pipefail
+
+accepted='^(Apache-2\.0|MIT|BSD-2-Clause|BSD-3-Clause|PostgreSQL)$'
+packages=$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')
+
+failures=0
+while read -r id version; do
+  directory="$packages$id/$version"
+  license=$(sed -n 's/.*<license type="expression">\(.*\)<\/license>.*/\1/p' "$directory/$id.nuspec")
+  if [[ ! "$license" =~ $accepted ]]; then
+    echo "$id $version: licence '${license:-not named}' is not accepted by mise-tasks/lint/licenses" >&2
+    failures=1
+  fi
+  # One file is enough for the packages of a family: prometheus-net.txt is also that of prometheus-net.AspNetCore.
+  if ! compgen -G "licenses/${id%%.*}*.txt" >/dev/null; then
+    echo "$id $version: no text of its licence in licenses/" >&2
+    failures=1
+  fi
+done < <(jq --raw-output '.dependencies[] | to_entries[] | "\(.key | ascii_downcase) \(.value.resolved)"' Service/packages.lock.json)
+exit "$failures"

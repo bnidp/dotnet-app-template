@@ -1,0 +1,10 @@
+# Everything is excluded; the Containerfile names what it copies.
+*
+!.editorconfig
+!Directory.*.props
+!global.json
+!nuget.config
+!Service
+!licenses
+**/bin
+**/obj

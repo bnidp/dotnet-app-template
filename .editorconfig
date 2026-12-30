@@ -1,0 +1,21 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+max_line_length = 120
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:warning
+dotnet_sort_system_directives_first = true
+
+# ASP.NET Core has no synchronization context to stay away from.
+dotnet_diagnostic.CA2007.severity = none
+# No library: only this program throws its exceptions.
+dotnet_diagnostic.CA1032.severity = none
+# What the message leaves out becomes a field of the JSON line.
+dotnet_diagnostic.SYSLIB1015.severity = none
+
+[Service.Tests/**.cs]
+# Names of tests are sentences.
+dotnet_diagnostic.CA1707.severity = none

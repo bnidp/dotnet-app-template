@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="The .NET SDK of mise.toml, global.json and the Containerfile build stage are the same"
+set -euo pipefail
+
+mise_version=$(sed -n 's/^dotnet = "\([0-9.]*\)"$/\1/p' mise.toml)
+global_version=$(jq --raw-output .sdk.version global.json)
+build_version=$(sed -n 's/^FROM .*dotnet\/sdk:\([0-9.]*\)-resolute@.*/\1/p' Containerfile)
+
+if [[ -z "$mise_version" || "$mise_version" != "$global_version" || "$mise_version" != "$build_version" ]]; then
+  echo ".NET SDK '${mise_version}' in mise.toml, '${global_version}' in global.json, '${build_version}' in the Containerfile" >&2
+  exit 1
+fi
