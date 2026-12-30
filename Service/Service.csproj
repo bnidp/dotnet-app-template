@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- The other way of .NET 10 fails a request whose body is still on its way when the server stops listening. -->
     <RuntimeHostConfigurationOption Include="Microsoft.AspNetCore.UseStreamBasedJsonParsing" Value="true" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="prometheus-net.AspNetCore" />
     <InternalsVisibleTo Include="Service.Tests" />
   </ItemGroup>

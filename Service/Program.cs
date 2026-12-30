@@ -16,6 +16,8 @@ internal sealed partial class Program
         {
             var config = Config.Read(Environment.GetEnvironmentVariable);
             await using var app = Server.Create(config, app => Routes.Map(app, app.Lifetime.ApplicationStopping));
+            using var traces = Traces.Start(
+                Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT"), app.Services.GetRequiredService<ILogger<Traces>>());
             await ServeAsync(app, config);
             return 0;
         }

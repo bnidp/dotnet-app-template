@@ -18,7 +18,7 @@ Written for the template as it was; when the app has changed, read the diff inst
 
 ```diff
 diff --git a/Directory.Packages.props b/Directory.Packages.props
-index 3bba0e5..0241f2a 100644
+index ed5e7e4..eb23eb7 100644
 --- a/Directory.Packages.props
 +++ b/Directory.Packages.props
 @@ -3,6 +3,7 @@
@@ -26,9 +26,9 @@ index 3bba0e5..0241f2a 100644
    </PropertyGroup>
    <ItemGroup>
 +    <PackageVersion Include="Npgsql" Version="10.0.4" />
+     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
      <PackageVersion Include="prometheus-net.AspNetCore" Version="8.2.1" />
      <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
-   </ItemGroup>
 diff --git a/Service.Tests/ConfigTest.cs b/Service.Tests/ConfigTest.cs
 index b331a65..b8ebe41 100644
 --- a/Service.Tests/ConfigTest.cs
@@ -90,7 +90,7 @@ index 5ab7bc7..424eb91 100644
              Parsed(get, "REQUEST_TIMEOUT_SECS", text => TimeSpan.FromSeconds(ParseInteger(text, 1, 3600))));
          return config.Port != config.MetricsPort
 diff --git a/Service/Program.cs b/Service/Program.cs
-index 4f7690e..7b8930c 100644
+index 695a658..7da5961 100644
 --- a/Service/Program.cs
 +++ b/Service/Program.cs
 @@ -7,14 +7,23 @@ internal sealed partial class Program
@@ -117,10 +117,10 @@ index 4f7690e..7b8930c 100644
 +            }
 +
              await using var app = Server.Create(config, app => Routes.Map(app, app.Lifetime.ApplicationStopping));
-             await ServeAsync(app, config);
-             return 0;
+             using var traces = Traces.Start(
+                 Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT"), app.Services.GetRequiredService<ILogger<Traces>>());
 diff --git a/Service/Service.csproj b/Service/Service.csproj
-index 885c0ed..92f1367 100644
+index 2936cff..19936a4 100644
 --- a/Service/Service.csproj
 +++ b/Service/Service.csproj
 @@ -14,6 +14,8 @@
@@ -129,9 +129,9 @@ index 885c0ed..92f1367 100644
      <RuntimeHostConfigurationOption Include="Microsoft.AspNetCore.UseStreamBasedJsonParsing" Value="true" />
 +    <EmbeddedResource Include="migrations/*.sql" LogicalName="%(Filename)%(Extension)" />
 +    <PackageReference Include="Npgsql" />
+     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
      <PackageReference Include="prometheus-net.AspNetCore" />
      <InternalsVisibleTo Include="Service.Tests" />
-   </ItemGroup>
 diff --git a/Service/Store.cs b/Service/Store.cs
 new file mode 100644
 index 0000000..8ba65bf
